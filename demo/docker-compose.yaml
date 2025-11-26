@@ -15,7 +15,7 @@ services:
     stop_grace_period: 1s
 
   ebpf-userspace-agent:
-    image: aa-ebpf-traffic-tap/userspace-agent:latest
+    image: ebpf-tcptracker/userspace-agent:latest
     # capabilities/volumes required to load&attach eBPF from inside a docker:
     cap_add:
       - CAP_SYS_RESOURCE

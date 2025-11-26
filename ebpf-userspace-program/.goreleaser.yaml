@@ -44,7 +44,7 @@ archives:
 
 dockers:
   - image_templates:
-      - aa-ebpf-traffic-tap/userspace-agent
+      - ebpf-tcptracker/userspace-agent
 
 changelog:
   sort: asc

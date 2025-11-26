@@ -7,7 +7,7 @@ FROM alpine:3.18
 WORKDIR /app
 
 # Copy the local package files to the container's workspace
-COPY dist/userspace-agent_linux_amd64_v1/aa-ebpf-traffic-tap /app/userspace-agent
+COPY dist/userspace-agent_linux_amd64_v1/ebpf-tcptracker /app/userspace-agent
 
 # Run the compiled binary
 CMD ["/app/userspace-agent"]

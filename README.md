@@ -34,7 +34,7 @@ cd ebpf-userspace-program && goreleaser build --clean --snapshot && docker build
 cd demo/http-traffic-server/ && docker build . -t http-traffic-server:latest ; cd ../..
 cd demo/http-traffic-client/ && docker build . -t http-traffic-client:latest ; cd ../..
 
-docker-compose -f demo/docker-compose.yaml up
+docker compose -f demo/docker-compose.yaml up
 ```
 
 This procedure requires you to have
