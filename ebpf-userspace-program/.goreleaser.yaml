@@ -1,0 +1,54 @@
+# eBPF goreleaser config
+# 
+# Author: fmontorsi
+# Created: Jan 2024
+
+# The lines below are called `modelines`. See `:help modeline`
+# Feel free to remove those if you don't want/need to use them.
+# yaml-language-server: $schema=https://goreleaser.com/static/schema.json
+# vim: set ts=2 sw=2 tw=0 fo=cnqoj
+
+version: 1
+
+before:
+  hooks:
+    - go mod tidy
+    # NOTE: the 'go generate' part is where the gen.go file gets analyzed and the
+    #       bpf2go utility is used to spin llvm on the .c files and the eBPF kernel
+    #       program gets embedded into 'tcptracker_x86_bpfel.go' (see go:embed tag)
+    - go generate ./...
+
+builds:
+  - id: userspace-agent
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+    goarch:
+      - amd64
+
+archives:
+  - format: tar.gz
+    # this name template makes the OS and Arch compatible with the results of `uname`.
+    name_template: >-
+      {{ .ProjectName }}_
+      {{- title .Os }}_
+      {{- if eq .Arch "amd64" }}x86_64
+      {{- else if eq .Arch "386" }}i386
+      {{- else }}{{ .Arch }}{{ end }}
+      {{- if .Arm }}v{{ .Arm }}{{ end }}
+    # use zip for windows archives
+    format_overrides:
+      - goos: windows
+        format: zip
+
+dockers:
+  - image_templates:
+      - aa-ebpf-traffic-tap/userspace-agent
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"

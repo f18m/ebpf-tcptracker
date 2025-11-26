@@ -1,0 +1,35 @@
+#
+# Docker compose file for demo
+# Loads a basic HTTP server and a basic HTTP client; shows that the userspace eBPF docker
+# is able to attach eBPF programs into the kernel and tap the HTTP traffic :)
+
+version: '3.8'
+
+services:
+  http-traffic-server:
+    image: http-traffic-server:latest
+    stop_grace_period: 1s
+
+  http-traffic-client:
+    image: http-traffic-client:latest
+    stop_grace_period: 1s
+
+  ebpf-userspace-agent:
+    image: aa-ebpf-traffic-tap/userspace-agent:latest
+    # capabilities/volumes required to load&attach eBPF from inside a docker:
+    cap_add:
+      - CAP_SYS_RESOURCE
+      - CAP_PERFMON
+      - CAP_BPF
+    volumes:
+      - /sys/:/sys/
+  
+# fmon: on my machine I have openvpn installed and for some reason to allow
+#       docker-compose to work I need following config:
+networks:
+  default:
+    driver: bridge
+    ipam:
+      config:
+        # IMPORTANT: this subnet is also hardcoded in the eBPF program as filtering criteria (just for demo purposes!!!!)
+        - subnet: 172.16.57.0/24
